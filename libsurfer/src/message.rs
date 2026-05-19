@@ -110,6 +110,8 @@ pub enum Message {
     SetScrollOffset(f32),
     /// Change format (translator) of a variable. Passing None as first element means all selected variables.
     VariableFormatChange(MessageTarget<DisplayedFieldRef>, String),
+    /// Configure all displayed variables whose name matches a glob pattern.
+    ConfigureMatching(String, String, String),
     ItemSelectionClear,
     /// Change color of waves/items. If first argument is None, change for selected items. If second argument is None, change to default value.
     ItemColorChange(MessageTarget<VisibleItemIndex>, Option<String>),

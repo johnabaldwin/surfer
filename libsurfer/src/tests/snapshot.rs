@@ -766,6 +766,33 @@ snapshot_ui_with_file_and_msgs! {divider_works, "examples/counter.vcd", [
     Message::ItemColorChange(MessageTarget::Explicit(VisibleItemIndex(4)), Some("Green".to_string()))
 ]}
 
+snapshot_ui_with_file_and_msgs! {configure_matching_color_works, "examples/counter.vcd", [
+    Message::AddScope(ScopeRef::from_strs(&["tb"]), false),
+    Message::ConfigureMatching(
+        "clk*".to_string(),
+        "color".to_string(),
+        "Green".to_string(),
+    ),
+]}
+
+snapshot_ui_with_file_and_msgs! {configure_matching_background_color_works, "examples/counter.vcd", [
+    Message::AddScope(ScopeRef::from_strs(&["tb"]), false),
+    Message::ConfigureMatching(
+        "*count*".to_string(),
+        "background_color".to_string(),
+        "Blue".to_string(),
+    ),
+]}
+
+snapshot_ui_with_file_and_msgs! {configure_matching_format_works, "examples/counter.vcd", [
+    Message::AddScope(ScopeRef::from_strs(&["tb"]), false),
+    Message::ConfigureMatching(
+        "clk*".to_string(),
+        "format".to_string(),
+        "Clock".to_string(),
+    ),
+]}
+
 snapshot_ui_with_file_and_msgs! {markers_work, "examples/counter.vcd", [
     Message::SetOverviewVisible(true),
     Message::AddScope(ScopeRef::from_strs(&["tb"]), false),

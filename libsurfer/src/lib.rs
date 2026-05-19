@@ -891,6 +891,82 @@ impl SystemState {
                     self.invalidate_draw_commands();
                 }
             }
+            Message::ConfigureMatching(pattern, property, value) => {
+                let glob = match glob::Pattern::new(&pattern) {
+                    Ok(g) => g,
+                    Err(e) => {
+                        warn!("configure_matching: invalid glob pattern '{pattern}': {e}");
+                        return None;
+                    }
+                };
+
+                match property.as_str() {
+                    "color" | "background_color" => {}
+                    "format" => {
+                        if !self
+                            .translators
+                            .all_translator_names()
+                            .contains(&value.as_str())
+                        {
+                            warn!("configure_matching: unknown translator '{value}'");
+                            return None;
+                        }
+                    }
+                    _ => {
+                        warn!(
+                            "configure_matching: unknown property '{property}' \
+                             (expected: color, background_color, format)"
+                        );
+                        return None;
+                    }
+                }
+
+                let waves = self.user.waves.as_ref()?;
+                let matches: Vec<(VisibleItemIndex, DisplayedItemRef)> = waves
+                    .items_tree
+                    .iter_visible()
+                    .enumerate()
+                    .filter_map(|(vidx, node)| {
+                        let item = waves.displayed_items.get(&node.item_ref)?;
+                        let name_matches = match item {
+                            DisplayedItem::Variable(v) => {
+                                glob.matches(&v.variable_ref.full_path().join("."))
+                                    || glob.matches(&v.variable_ref.name)
+                                    || glob.matches(&item.name())
+                            }
+                            _ => glob.matches(&item.name()),
+                        };
+                        name_matches.then_some((VisibleItemIndex(vidx), node.item_ref))
+                    })
+                    .collect();
+
+                if matches.is_empty() {
+                    warn!("configure_matching: no items matched '{pattern}'");
+                    return None;
+                }
+
+                for (vidx, item_ref) in &matches {
+                    let msg = match property.as_str() {
+                        "color" => Message::ItemColorChange(
+                            MessageTarget::Explicit(*vidx),
+                            Some(value.clone()),
+                        ),
+                        "background_color" => Message::ItemBackgroundColorChange(
+                            MessageTarget::Explicit(*vidx),
+                            Some(value.clone()),
+                        ),
+                        "format" => Message::VariableFormatChange(
+                            MessageTarget::Explicit(DisplayedFieldRef {
+                                item: *item_ref,
+                                field: vec![],
+                            }),
+                            value.clone(),
+                        ),
+                        _ => unreachable!(),
+                    };
+                    self.update(msg);
+                }
+            }
             Message::ItemSelectionClear => {
                 let waves = self.user.waves.as_mut()?;
                 waves.items_tree.xselect_all_visible(false);

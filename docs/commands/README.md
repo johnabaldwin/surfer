@@ -135,6 +135,22 @@ Not all commands are available unless a file is loaded. Also, some commands are 
 
   Remove focus from currently focused item.
 
+* ``configure_matching <PATTERN> <PROPERTY> <VALUE>``
+
+  Apply a style to every displayed item whose name matches the glob ``PATTERN``. Variables are matched against both the leaf name and the full hierarchical path.
+
+  * ``color <COLOR_NAME>`` — set the foreground color.
+  * ``background_color <COLOR_NAME>`` — set the background color.
+  * ``format <FORMAT_NAME>`` — set the value display format. Only affects variables.
+
+  Examples:
+
+  ```
+  configure_matching clk* color Green
+  configure_matching *count* background_color Blue
+  configure_matching clk* format Clock
+  ```
+
 * ``item_rename <NAME>``
 
   Rename the currently focused item.

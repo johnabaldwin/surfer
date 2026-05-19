@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 * Divider and group names are optionally displayed in the waveform part.
 * It is possible to adjust the gap between waveforms using the `waveforms_gap` configuration parameter.
 * `goto_time` command that supports optional units: `goto_time 1000` or `goto_time 1.2 ns`.
+* `configure_matching <PATTERN> <PROPERTY> <VALUE>` command that applies a color, background color, or format to every displayed item whose name matches a glob pattern.
 
 ## Changed
 
