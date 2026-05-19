@@ -263,6 +263,7 @@ pub(crate) fn get_parser(state: &SystemState) -> Command<Message> {
             "item_set_color",
             "item_set_background_color",
             "item_set_format",
+            "configure_matching",
             "item_unset_color",
             "item_unset_background_color",
             "item_unfocus",
@@ -699,6 +700,21 @@ pub(crate) fn get_parser(state: &SystemState) -> Command<Message> {
                         )))
                     }),
                 ),
+                "configure_matching" => Some(Command::NonTerminal(
+                    ParamGreed::Rest,
+                    vec![],
+                    Box::new(|params, _| {
+                        let parts: Vec<&str> = params.split_whitespace().collect();
+                        if parts.len() != 3 {
+                            return None;
+                        }
+                        Some(Command::Terminal(Message::ConfigureMatching(
+                            parts[0].to_string(),
+                            parts[1].to_string(),
+                            parts[2].to_string(),
+                        )))
+                    }),
+                )),
                 "item_unset_background_color" => Some(Command::Terminal(
                     Message::ItemBackgroundColorChange(MessageTarget::CurrentSelection, None),
                 )),
